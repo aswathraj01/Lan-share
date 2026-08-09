@@ -18,6 +18,9 @@ param(
     [string[]]$AppArgs
 )
 
+# Force TLS 1.2 for GitHub downloads (Fixes "connection was closed unexpectedly" errors)
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+
 # By default, pointing to a GitHub release or raw file on the main branch
 $exeUrl = "https://github.com/aswathraj01/Lan-share/releases/latest/download/LanShare.exe"
 
