@@ -7,7 +7,7 @@ This bootstrapper script allows you to run LanShare from a single PowerShell com
 It downloads the portable executable to your temporary folder and launches it.
 
 .EXAMPLE
-irm https://your-server.com/run.ps1 | iex
+irm https://raw.githubusercontent.com/aswathraj01/Lan-share/main/run.ps1 | iex
 
 .EXAMPLE
 .\run.ps1 "C:\path\to\my_file.mp4"
