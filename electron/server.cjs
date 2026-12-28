@@ -5,7 +5,6 @@ const fs = require('fs');
 const path = require('path');
 const os = require('os');
 const mdns = require('multicast-dns')();
-const getPort = require('get-port');
 const { app, ipcMain } = require('electron');
 const http = require('http');
 
@@ -52,7 +51,8 @@ async function initServer(mainWindow) {
     }
   });
 
-  // Start the Express server
+  // get-port v7 is ESM; import its callable default from CommonJS.
+  const { default: getPort } = await import('get-port');
   currentPort = await getPort({ port: 3000 });
   expressApp.listen(currentPort, '0.0.0.0', () => {
     console.log(`LanShare server listening on port ${currentPort}`);
