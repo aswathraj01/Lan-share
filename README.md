@@ -1,58 +1,62 @@
 # LanShare
 
-A high-speed, local network file-sharing Windows application with a premium glassmorphism UI. Share files directly from PC to PC seamlessly, without needing to know IP addresses.
+> Share files directly between computers on your local network, without a cloud upload.
 
-## Features
+![Platform](https://img.shields.io/badge/platform-Windows-2563eb) ![Desktop](https://img.shields.io/badge/desktop-Electron-47848f) ![UI](https://img.shields.io/badge/UI-React%20%2B%20Vite-61dafb)
 
-- **Blazing Fast Transfers:** Uses direct HTTP multipart streams over your local network. Speed is only limited by your router's bandwidth.
-- **Zero Configuration:** Uses mDNS (Multicast DNS) to automatically discover other devices running LanShare on your network.
-- **Modern UI:** Built with React, Vite, and Framer Motion for a smooth, dark-mode glassmorphic desktop experience.
-- **Drag & Drop:** Simply drop a file into the window to send it instantly.
+## ✨ What it does
 
-## Quick Start (PowerShell One-Liner)
+- Discover nearby LanShare instances with multicast DNS (mDNS).
+- Choose a file or drag it onto the desktop interface, then select a peer and send it.
+- Transfer files using HTTP multipart streams instead of loading the entire file into memory.
+- Save incoming files in `Downloads/LanShare`, with a unique suffix to prevent accidental overwrites.
 
-You can launch LanShare instantly on any Windows PC without installation! Open PowerShell and run:
+## 🚀 Run from source
 
-```powershell
-irm https://raw.githubusercontent.com/aswathraj01/Lan-share/main/run.ps1 | iex
-```
-
-*(This bootstrapper downloads the portable `.exe` into your temporary folder and launches it.)*
-
-### Pass a file directly:
-
-If you have the bootstrapper script downloaded locally (`run.ps1`), you can pass a file directly to the app from the terminal:
+**Requirements:** Windows for the desktop target, Git, and Node.js 24 LTS (includes npm).
 
 ```powershell
-.\run.ps1 "C:\Path\To\Your\File.mp4"
+git clone https://github.com/aswathraj01/Lan-share.git
+cd Lan-share
+npm ci
+npm start
 ```
 
-## Development Setup
+Open LanShare on both computers on the same trusted local network. Select a discovered peer, choose the file, and send it. If discovery fails, check that both computers are on the same subnet and that local firewalls permit the application and mDNS; guest Wi-Fi may isolate clients.
 
-If you want to build or modify the app yourself:
+### Build and checks
 
-1. Clone this repository:
-   ```bash
-   git clone https://github.com/aswathraj01/Lan-share.git
-   cd Lan-share
-   ```
+| Command | Purpose |
+| --- | --- |
+| `npm ci` | Install the locked dependency versions |
+| `npm run build` | Build the React interface |
+| `npm run lint` | Run Oxlint |
+| `node --test tests/server-startup.test.cjs` | Exercise initialization with mocked network and desktop host |
+| `npm run dist` | Build the desktop distribution using electron-builder |
 
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
+On Windows, the portable executable is configured as `build-electron/LanShare.exe`. A published portable release is not required for source development. `run.ps1` requires a matching executable on GitHub Releases: check [releases](https://github.com/aswathraj01/Lan-share/releases) before using it, and inspect any script before running it. Do not execute remote PowerShell directly.
 
-3. Run the development server:
-   ```bash
-   npm start
-   ```
+## 🧩 Architecture
 
-4. Build the portable executable:
-   ```bash
-   npm run dist
-   ```
+```text
+React / Vite interface
+        │ Electron IPC (preload)
+        ▼
+Electron main process
+        ├── mDNS peer discovery
+        └── Express + Multer / HTTP file transport
+```
 
-## Architecture
-- **Frontend:** React + Vite + TailwindCSS / Vanilla CSS
-- **Backend/Desktop:** Electron + Node.js (Express server for file receiving)
-- **Discovery:** `multicast-dns` for local network peer discovery
+- `src/` — interface and transfer progress
+- `electron/main.cjs` — desktop window and file selection
+- `electron/preload.cjs` — context-isolated bridge
+- `electron/server.cjs` — peer discovery, incoming file storage and outbound streams
+- `run.ps1` — optional portable Windows launcher
+
+## 🔒 Network safety
+
+This prototype is designed for a trusted private LAN. Transfers are currently plain HTTP and there is no peer authentication, encryption, or recipient approval prompt. Do not expose the listening port to the internet or an untrusted network, and do not use it for confidential files. Incoming files are accepted automatically; review files before opening them.
+
+## 🧪 Verification and limitations
+
+The reproducible dependency installation and frontend build can be checked without starting a transfer. A real two-computer Windows transfer, firewall behavior and production installer must be verified separately before relying on the application.
